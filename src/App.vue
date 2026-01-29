@@ -79,15 +79,15 @@ const normalizeRows = (data, metadata = []) => {
     let skuName = ''
     let skuSubName = ''
 
-    if(metadataNode.type == "TotalSku"){
+    if(metadataNode.type === "TotalSku"){
       skuName = 'TOTAL'
       skuSubName = 'ВСЕГО'
     }
-    else if ( metadataNode.type == "Sku" ){
+    else if ( metadataNode.type === "Sku" ){
       skuName = node.name
       skuSubName = 'ИТОГО SKU'
     }
-    else if ( metadataNode.type == "SubSku" ){
+    else if ( metadataNode.type === "SubSku" ){
       skuName = parentName
       skuSubName = node.name
     }
@@ -109,7 +109,7 @@ const normalizeRows = (data, metadata = []) => {
         valueType: vtUpper,
         historyY0: node.historyY0[vtLower],
         planningY1: node.planningY1[vtLower],
-        contributionGrowth: (node.contributionGrowth != null && node.contributionGrowth > 0 && vtUpper == "AMOUNT") ? node.contributionGrowth : null,
+        contributionGrowth: (node.contributionGrowth != null && node.contributionGrowth > 0 && vtUpper === "AMOUNT") ? node.contributionGrowth : null,
         isEditable: mPlanning?.isEditable || false,
         skuColor: mParentName?.color,
         subSkuColor: mName?.color,
@@ -122,46 +122,51 @@ const normalizeRows = (data, metadata = []) => {
 
   data.forEach((item) => processNode(item, 0))
 
-  // Calculate rowspans
-  const withRowspans = []
-  const skuMap = {}
+  const createMap = (rows, keySelector) => {
 
-  result.forEach((r) => {
-    const key = r.skuName
-    if (!skuMap[key]) skuMap[key] = []
-    skuMap[key].push(r)
-  })
+    const skuMap = {}
 
-  Object.values(skuMap).forEach((skuRows) => {
+    rows.forEach((r) => {
+      const key = keySelector(r)
+      if (!skuMap[key]) {
+        skuMap[key] = []
+      }
+      skuMap[key].push(r)
+    })
+
+    return Object.values(skuMap);
+  }
+
+  const withRowSpans = []
+  const skuMap = createMap(result, r => r.skuName)
+
+  skuMap.forEach((skuRows) => {
     const skuRowspan = skuRows.length
     let firstSku = true
 
-    const subMap = {}
-    skuRows.forEach((r) => {
-      const subKey = r.skuSubName || '_empty_'
-      if (!subMap[subKey]) subMap[subKey] = []
-      subMap[subKey].push(r)
-    })
+    const subSkuMap = createMap(skuRows, r => r.skuSubName || '_empty_')
 
-    Object.values(subMap).forEach((subRows) => {
-      const subRowspan = subRows.length
-      let firstSub = true
+    subSkuMap.forEach((subSkuRows) => {
+      const subSkuRowspan = subSkuRows.length
+      let firstSubSku = true
 
-      subRows.forEach((r) => {
-        withRowspans.push({
+      subSkuRows.forEach((r) => {
+
+        withRowSpans.push({
           ...r,
           showSku: firstSku,
           skuRowspan: firstSku ? skuRowspan : 0,
-          showSkuSub: firstSub,
-          skuSubRowspan: firstSub ? subRowspan : 0,
+          showSkuSub: firstSubSku,
+          skuSubRowspan: firstSubSku ? subSkuRowspan : 0,
         })
+
         firstSku = false
-        firstSub = false
+        firstSubSku = false
       })
     })
   })
 
-  return withRowspans
+  return withRowSpans
 }
 
 onMounted(loadData)
