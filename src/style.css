@@ -1,0 +1,39 @@
+
+body {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: black;
+  color: white;
+}
+
+input{
+  background-color: black;
+  color: white;
+  border: none;
+  overflow: hidden;
+  text-align: center;
+  font-size: 15px;
+}
+
+input:focus{
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+.name-cell {
+  vertical-align: top;
+}
+
+#app {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
